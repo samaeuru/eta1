@@ -30,7 +30,7 @@ ROTAS.adminsenha = {
     if (adminOk()) { setTimeout(() => ir('#/admin'), 0); return ''; }
     const criar = !Chefia.criada(); const bl = Chefia.bloqueadaAte(); const volta = Sessao.atual() && !Equipe.ehLab(Sessao.atual().nome) ? '#/painel' : '#/login';
     return kTela(kCab(criar ? 'Administração – criar a senha da chefia' : 'Administração – acesso da chefia', '🔒 Exclusivo da chefia', { voltar: volta }),
-      `<main style="flex:1;padding:60px 90px;display:flex;flex-direction:column;gap:18px">
+      `<main class="pc-1col" style="flex:1;padding:60px 90px;display:flex;flex-direction:column;gap:18px">
     <section style="background:#FFFFFF;border-radius:16px;padding:28px 30px;display:flex;flex-direction:column;gap:16px">
       <h2 style="margin:0;font-size:22px;font-weight:800;color:#003D90">${criar ? 'Criar a senha da chefia' : 'Senha da chefia'}</h2>
       ${campoSenha('s1', '10 caracteres – letras e números')}
@@ -39,12 +39,13 @@ ROTAS.adminsenha = {
       ${bl ? `<div style="background:#FDE8E7;color:#8A1C13;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700">Bloqueado por 5 tentativas erradas até ${U.fmtHora(bl)}.</div>` : ''}
       <div id="smsg" hidden style="background:#FDE8E7;color:#8A1C13;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700"></div>
       <button type="button" data-acao="${criar ? 'criasenha' : 'entraadmin'}"${bl ? ' disabled' : ''} style="height:64px;border-radius:12px;border:0;background:#003D90;color:#FFFFFF;font-family:Inter,sans-serif;font-size:20px;font-weight:800;cursor:pointer;${bl ? 'opacity:.45' : ''}">${criar ? 'Criar a senha' : 'Entrar na administração'}</button>
-      ${criar ? '<span style="font-size:14px;color:#4A5A73;text-align:center">Depois de criar, o app mostra um código de recuperação para guardar fora do tablet.</span>' : '<a href="#/adminrec" style="font-size:15px;font-weight:700;color:#003D90;text-align:center">Esqueci a senha – usar o código de recuperação</a>'}
+      ${criar ? `<span style="font-size:14px;color:#4A5A73;text-align:center">Depois de criar, o app mostra um código de recuperação para guardar fora do ${APAR}.</span>` : '<a href="#/adminrec" style="font-size:15px;font-weight:700;color:#003D90;text-align:center">Esqueci a senha – usar o código de recuperação</a>'}
     </section>
     <span style="font-size:13px;color:#4A5A73;text-align:center">5 tentativas erradas bloqueiam por 15 min • toda tentativa fica registrada</span>
   </main>`, `<footer style="${KS.foot}"><button type="button" data-acao="voltar" data-para="${volta}" style="${KS.btVoltar}">Voltar</button></footer>`);
   },
   depois() {
+    if (!$('#s1')) return;
     const at = () => { const a = $('#s1').value, b = $('#s2') ? $('#s2').value : undefined; $('#schk').innerHTML = checksSenha(a, b); };
     $$('#s1,#s2').forEach((x) => x.addEventListener('input', at)); at();
     $('#s1').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !Chefia.criada() === false) entrarAdmin(); });
@@ -59,7 +60,7 @@ ROTAS.adminrec = {
       `<main style="flex:1;padding:40px 90px;display:flex;flex-direction:column;gap:16px">
     <section style="background:#FFFFFF;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:14px">
       <h2 style="margin:0;font-size:18px;font-weight:800;color:#003D90">1. CÓDIGO DE RECUPERAÇÃO</h2>
-      <label style="${KS.lab6}">12 caracteres – o código guardado fora do tablet<input type="text" id="rcod" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" style="${inp}"></label>
+      <label style="${KS.lab6}">12 caracteres – o código guardado fora do ${APAR}<input type="text" id="rcod" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" style="${inp}"></label>
       <span id="rchk" style="font-size:14px;font-weight:700;color:#4A5A73">○ digite o código</span>
     </section>
     <section style="background:#FFFFFF;border-radius:16px;padding:24px 28px;display:flex;flex-direction:column;gap:14px">
@@ -84,13 +85,13 @@ ROTAS.adminrec = {
       $('#rchk').textContent = v.length < 12 ? '○ digite os 12 caracteres' : App.recOk ? '✓ código conferido' : '✗ código não confere';
       $('#rchk').style.color = App.recOk ? '#14512B' : v.length < 12 ? '#4A5A73' : '#B42318';
       $('#rnovocod').textContent = App.recOk ? fmt(App.recCod) : '••••-••••-••••'; $('#rnovocod').style.color = App.recOk ? '#1B2A44' : '#8798B0';
-      $('#rnovotxt').textContent = App.recOk ? 'Anote e guarde fora do tablet. Ele aparece só agora.' : 'Aparece depois de conferir o código atual.';
+      $('#rnovotxt').textContent = App.recOk ? `Anote e guarde fora do ${APAR}. Ele aparece só agora.` : 'Aparece depois de conferir o código atual.';
     };
     const sc = () => { $('#schk').innerHTML = checksSenha($('#s1').value, $('#s2').value); };
     $('#rcod').addEventListener('input', at); $$('#s1,#s2').forEach((x) => x.addEventListener('input', sc)); sc();
   },
 };
-async function mostrarCodigo(cod) { await avisar(`Código de recuperação – anote e guarde FORA do tablet (ex.: envelope lacrado com a direção):\n\n${cod.slice(0, 4)}-${cod.slice(4, 8)}-${cod.slice(8)}\n\nEle serve para criar uma nova senha se a atual for esquecida. Aparece só agora.`); }
+async function mostrarCodigo(cod) { await avisar(`Código de recuperação – anote e guarde FORA do ${APAR} (ex.: envelope lacrado com a direção):\n\n${cod.slice(0, 4)}-${cod.slice(4, 8)}-${cod.slice(8)}\n\nEle serve para criar uma nova senha se a atual for esquecida. Aparece só agora.`); }
 async function criarSenha(modo) {
   const a = $('#s1').value, b = $('#s2').value;
   if (modo === 'rec' && !App.recOk) { await S.registrar('admin', '', 'código de recuperação NÃO conferiu'); return avisar('Código de recuperação não confere.'); }
@@ -122,7 +123,7 @@ const IC = {
 };
 const ADM = [['equipe', 'Equipe', 'servidores, posições do MENU e situação do PIN'], ['rastro', 'Rastreabilidade', 'acessos, pontualidade e ocorrências por servidor'], ['horasadm', 'Horas adicionais', 'controle por servidor e mês • resumo consolidado'],
   ['escala', 'Horários sem operador', 'escala do mês • horas previstas sem cobertura'], ['desempenho', 'Desempenho dos servidores', 'indicadores objetivos • classificação do mês e do ano'], ['fimmes', 'Fim do mês', 'conferir e exportar as fichas'],
-  ['copia', 'Cópia de segurança', 'salvar e restaurar todos os dados do tablet'], ['trocasenha', 'Trocar a senha da chefia', 'nova senha e novo código de recuperação']];
+  ['copia', 'Cópia de segurança', `salvar e restaurar todos os dados do ${APAR}`], ['trocasenha', 'Trocar a senha da chefia', 'nova senha e novo código de recuperação']];
 ROTAS.admin = {
   html(sub, ...args) {
     if (!adminOk()) { setTimeout(() => ir('#/adminsenha'), 0); return ''; }
@@ -135,7 +136,7 @@ ROTAS.admin = {
     const ult = S.kv.ultimaCopia; const lembra = !ult || U.minEntre(ult, U.agoraISO()) > 7 * 1440;
     return kTela(kCab('Administração', SUB_ADM, { voltar: '' }).replace('<header style="', '<header style="').replace(/<div style="flex:1/, `<a href="#" data-acao="saiadm" aria-label="Sair da administração" style="width:46px;height:46px;border-radius:12px;background:#1A55A8;display:flex;align-items:center;justify-content:center;flex:none">${K_SETA}</a><div style="flex:1`),
       `<main style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:14px">
-    <div style="font-size:15px;color:#4A5A73;display:flex;justify-content:space-between"><span>${E(CHEFIA_NOME)} • acesso liberado às ${U.fmtHora(App.adminDesde || U.agoraISO())}</span><span>aplicativo v${VERSAO} • ficha ${CFG.versaoFicha}</span></div>
+    <div style="font-size:15px;color:#4A5A73;display:flex;justify-content:space-between"><span>${E(CHEFIA_NOME)} • acesso liberado às ${U.fmtHora(App.adminDesde || U.agoraISO())}</span><span>aplicativo ${PC ? 'PC ' : ''}v${VERSAO} • ficha ${CFG.versaoFicha}</span></div>
     ${lembra ? `<a href="#/admin/copia" style="text-decoration:none;background:#FFF1D6;border:2px solid #E0A100;border-radius:12px;padding:10px 14px;color:#7A4B00;font-size:15px;font-weight:700">⚠ Cópia de segurança ${ult ? `há ${Math.floor(U.minEntre(ult, U.agoraISO()) / 1440)} dias` : 'nunca feita'} – faça a cópia semanal ›</a>` : ''}
     ${ADM.map(card).join('')}
   </main>`, `<footer style="${KS.foot}"><button type="button" data-acao="saiadm" style="${KS.btVoltar}">Sair da administração</button></footer>`);
@@ -305,7 +306,7 @@ ADMR.rastro = {
       let como, f, c;
       if (!s) { const agoraC = sessao && sessao.nome === nome && sessao.inicio === e.em; como = agoraC ? 'CONECTADO AGORA' : 'sem registro de saída'; [f, c] = agoraC ? ['#E3F1E8', '#14512B'] : ['#EEF2F7', '#4A5A73']; }
       else if (/entrou /.test(s.det)) { como = `Encerrada automaticamente: ${s.det.replace(/^.*entrou /, 'entrou ')}`; [f, c] = ['#EAF2FF', '#003D90']; }
-      else if (/sem uso/.test(s.det)) { como = `Sem uso por ${Sessao.OCIOSO_MIN} min – tablet voltou à entrada`; [f, c] = ['#FFF1D6', '#7A4B00']; }
+      else if (/sem uso/.test(s.det)) { como = `Sem uso por ${Sessao.OCIOSO_MIN} min – ${APAR} voltou à entrada`; [f, c] = ['#FFF1D6', '#7A4B00']; }
       else if (/entregou/.test(s.det)) { como = 'Entregou o turno'; [f, c] = ['#E3F1E8', '#14512B']; }
       else { como = s.det.charAt(0).toUpperCase() + s.det.slice(1); [f, c] = ['#EEF2F7', '#4A5A73']; }
       const t = U.minEntre(e.em, s ? s.em : U.agoraISO());
@@ -610,12 +611,12 @@ ADMR.fimmes = {
       <div style="font-size:16px;font-weight:800;color:#1E6B3A">FICHAS_DIGITAIS_OPERACIONAL_ETA1.xlsx</div>
       <div style="font-size:14px;color:#4A5A73;line-height:1.45">Vai junto a FICHAS_DIGITAIS_QUALIDADE_ETAs.xlsx.</div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
-        <button type="button" data-acao="enviar" data-m="baixar" style="height:56px;border-radius:12px;border:0;background:#003D90;font-family:Inter,sans-serif;font-size:16px;font-weight:800;color:#FFFFFF;cursor:pointer">Salvar no tablet</button>
+        <button type="button" data-acao="enviar" data-m="baixar" style="height:56px;border-radius:12px;border:0;background:#003D90;font-family:Inter,sans-serif;font-size:16px;font-weight:800;color:#FFFFFF;cursor:pointer">Salvar no ${APAR}</button>
         <button type="button" data-acao="enviar" data-m="email" style="height:56px;border-radius:12px;border:2px solid #C9D6E8;background:#FFFFFF;font-family:Inter,sans-serif;font-size:16px;font-weight:700;color:#1B2A44;cursor:pointer">E-mail</button>
         <button type="button" data-acao="enviar" data-m="whats" style="height:56px;border-radius:12px;border:2px solid #1E8E4E;background:#E3F1E8;font-family:Inter,sans-serif;font-size:16px;font-weight:800;color:#14512B;cursor:pointer">WhatsApp</button>
         <button type="button" data-acao="enviar" data-m="share" style="height:56px;border-radius:12px;border:2px solid #C9D6E8;background:#FFFFFF;font-family:Inter,sans-serif;font-size:16px;font-weight:700;color:#1B2A44;cursor:pointer">Compartilhar</button>
       </div>
-      <div style="font-size:13px;color:#14512B"><b>Salvar no tablet:</b> fica em Downloads; copie para o PC pelo cabo USB. <b>E-mail, WhatsApp, Compartilhar:</b> o arquivo é salvo e o app abre; anexe em 📎 › Documento. No PC: salvar em RECEBIDAS.</div>
+      <div style="font-size:13px;color:#14512B">${PC ? '<b>Salvar no computador:</b> fica em Downloads; mova para a pasta RECEBIDAS. <b>E-mail, WhatsApp, Compartilhar:</b> o arquivo é salvo e o app abre; anexe o arquivo baixado.' : '<b>Salvar no tablet:</b> fica em Downloads; copie para o PC pelo cabo USB. <b>E-mail, WhatsApp, Compartilhar:</b> o arquivo é salvo e o app abre; anexe em 📎 › Documento. No PC: salvar em RECEBIDAS.'}</div>
       <div id="fmmsg" hidden style="font-size:14px;font-weight:700;color:#0B3570;background:#EAF2FF;border-radius:10px;padding:8px 12px"></div>
     </section>
   </main>`, `<footer style="padding:14px 28px 18px;background:#FFFFFF;border-top:1px solid #DCE3EE;display:flex;gap:14px"><button type="button" data-acao="voltar" data-para="#/admin" style="${KS.btVoltar}">Voltar</button></footer>${kCred().replace('padding:6px 24px 12px', 'padding:10px 28px 18px')}`);
@@ -624,14 +625,14 @@ ADMR.fimmes = {
 async function gerarFicha(b) {
   const ano = Number(App.fm.mes.slice(0, 4)); b.disabled = true; const t = b.innerHTML; b.lastChild.textContent = 'Gerando as fichas…';
   try { const op = await Ficha.gerar('oper', ano); const ql = await Ficha.gerar('qual', ano); App.fm.gerado = [op, ql]; await S.registrar('exportacao', 'Chefia', `${op.nome} + ${ql.nome} (${ano}) gerados`); $('#fmenvio').hidden = false; $('#fmenvio').scrollIntoView({ behavior: 'smooth' }); b.innerHTML = t.replace(/Gerar a ficha de/, '✓ Fichas geradas –'); }
-  catch (e) { b.innerHTML = t; await avisar(window.MODO_DEMO ? 'Na demonstração as fichas não são geradas – os modelos da ficha só vêm no aplicativo instalado no tablet.' : `Erro ao gerar a ficha: ${e.message}`); }
+  catch (e) { b.innerHTML = t; await avisar(window.MODO_DEMO ? 'Na demonstração as fichas não são geradas – os modelos da ficha só vêm no aplicativo instalado.' : `Erro ao gerar a ficha: ${e.message}`); }
   b.disabled = false;
 }
 async function enviarFicha(modo) {
   const g = App.fm.gerado; if (!g) return; const el = $('#fmmsg'); el.hidden = false; const nomes = g.map((x) => x.nome).join(' e ');
   await S.registrar('exportacao', 'Chefia', `${nomes} – ${modo}`);
   if (modo === 'baixar') { g.forEach((x) => baixar(x.blob, x.nome)); el.textContent = `${nomes} salvos em Downloads.`; }
-  else if (modo === 'share') { const r = await compartilhar(g); el.textContent = r === 'ok' ? 'Enviado.' : r === 'cancelado' ? 'Cancelado.' : `${nomes} salvos em Downloads (este tablet não compartilha planilha direto).`; }
+  else if (modo === 'share') { const r = await compartilhar(g); el.textContent = r === 'ok' ? 'Enviado.' : r === 'cancelado' ? 'Cancelado.' : `${nomes} salvos em Downloads (este ${APAR} não compartilha planilha direto).`; }
   else { g.forEach((x) => baixar(x.blob, x.nome)); el.innerHTML = `${E(nomes)} salvos em Downloads. ${modo === 'email' ? `<a href="mailto:?subject=${encodeURIComponent(`Fichas ETA 1 – ${mesNome(App.fm.mes)}`)}">Abrir o e-mail</a> e anexar os arquivos.` : '<a href="whatsapp://send">Abrir o WhatsApp</a> e anexar em 📎 › Documento.'}`; }
 }
 
@@ -641,12 +642,12 @@ ADMR.copia = {
     const ult = S.kv.ultimaCopia;
     return kTela(admCab('Cópia de segurança'), `<main style="flex:1;padding:24px 28px;display:flex;flex-direction:column;gap:14px">
     <section style="background:#FFFFFF;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
-      ${kH2('SALVAR TODOS OS DADOS DO TABLET NUM ARQUIVO')}
-      <span style="font-size:15px;color:#4A5A73">${ult ? `Última cópia: ${U.fmtData(ult)} às ${U.fmtHora(ult)}` : 'Nenhuma cópia feita ainda'} • faça uma por semana e guarde fora do tablet.</span>
+      ${kH2(`SALVAR TODOS OS DADOS DO ${APAR.toUpperCase()} NUM ARQUIVO`)}
+      <span style="font-size:15px;color:#4A5A73">${ult ? `Última cópia: ${U.fmtData(ult)} às ${U.fmtHora(ult)}` : 'Nenhuma cópia feita ainda'} • faça uma por semana e guarde fora do ${APAR}.</span>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${BT_AZ('copia', 'Salvar cópia agora', 'height:60px;font-size:18px')}<button type="button" data-acao="copiashare" style="height:60px;border-radius:12px;border:2px solid #003D90;background:#FFFFFF;color:#003D90;font-family:Inter,sans-serif;font-size:18px;font-weight:800;cursor:pointer">Enviar cópia</button></div>
     </section>
     <section style="background:#FFF8E6;border:3px solid #E0A100;border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
-      <span style="font-size:15px;font-weight:800;color:#7A4B00">RESTAURAR UMA CÓPIA – substitui todos os dados deste tablet</span>
+      <span style="font-size:15px;font-weight:800;color:#7A4B00">RESTAURAR UMA CÓPIA – substitui todos os dados deste ${APAR}</span>
       <input type="file" id="arqcopia" accept=".json,application/json" style="font-family:Inter,sans-serif;font-size:16px;padding:12px;border:2px solid #E0A100;border-radius:10px;background:#FFFFFF">
       <button type="button" data-acao="restaurar" style="height:58px;border-radius:12px;border:0;background:#B42318;color:#FFFFFF;font-family:Inter,sans-serif;font-size:18px;font-weight:800;cursor:pointer">Restaurar a cópia</button>
     </section>
@@ -654,7 +655,7 @@ ADMR.copia = {
   },
 };
 async function fazerCopia(enviar) {
-  const d = { app: 'SAMAE ETA 1', versao: VERSAO, gerado: U.agoraISO(), kv: { ...S.kv, sessao: null }, m: S.m };
+  const d = { app: 'SAMAE ETA 1', versao: VERSAO, aparelho: APAR, gerado: U.agoraISO(), kv: { ...S.kv, sessao: null }, m: S.m };
   const blob = new Blob([JSON.stringify(d)], { type: 'application/json' }); const nome = `COPIA_ETA1_${U.hoje()}.json`;
   if (enviar) await compartilhar([{ blob, nome }]); else baixar(blob, nome);
   await S.setKV('ultimaCopia', U.agoraISO()); await S.registrar('admin', 'Chefia', 'cópia de segurança'); toast('Cópia gerada.'); render();
@@ -663,7 +664,7 @@ async function restaurar() {
   const f = $('#arqcopia').files[0]; if (!f) return avisar('Escolha o arquivo da cópia.');
   let d; try { d = JSON.parse(await f.text()); } catch (e) { return avisar('Arquivo inválido.'); }
   if (d.app !== 'SAMAE ETA 1') return avisar('Este arquivo não é uma cópia do aplicativo da ETA 1.');
-  if (!(await perguntar(`Restaurar a cópia de ${U.fmtData(d.gerado)} às ${U.fmtHora(d.gerado)}? Os dados atuais deste tablet serão substituídos.`, [{ t: 'Voltar', v: false, cls: 'leve' }, { t: 'Restaurar', v: true, cls: 'verm' }]))) return;
+  if (!(await perguntar(`Restaurar a cópia de ${U.fmtData(d.gerado)} às ${U.fmtHora(d.gerado)}? Os dados atuais deste ${APAR} serão substituídos.`, [{ t: 'Voltar', v: false, cls: 'leve' }, { t: 'Restaurar', v: true, cls: 'verm' }]))) return;
   for (const l of LOJAS) await DB.limpar(l);
   for (const [k, v] of Object.entries(d.kv)) if (k !== 'sessao') await DB.put('kv', v, k);
   for (const [l, regs] of Object.entries(d.m)) for (const r of Object.values(regs)) await DB.put(l, r);

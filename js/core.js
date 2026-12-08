@@ -61,7 +61,7 @@ const Hora = {
 /* ---------- banco local (IndexedDB) ---------- */
 const LOJAS = ['kv', 'turnos', 'res', 'vazao', 'q2h', 'proc', 'diaria', 'consumo', 'cloro', 'filtros', 'floc', 'recalque', 'horas', 'dosagem', 'estoque', 'qual', 'log'];
 const DB = {
-  nome: 'samae_eta1', versao: 1, db: null, memoria: false,
+  nome: window.MODO_PC ? 'samae_eta1_pc' : 'samae_eta1', versao: 1, db: null, memoria: false,
   async abrir() { if (window.MODO_DEMO) { DB.usarMemoria(); return; } try { await DB.abrirIDB(); } catch (e) { DB.usarMemoria(); } },
   usarMemoria() {
     DB.memoria = true; const m = {}; for (const l of LOJAS) m[l] = new Map();

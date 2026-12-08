@@ -27,7 +27,34 @@ const KS = {
 const K_SETA = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.5"><path d="M15 5l-7 7 7 7"></path></svg>';
 const kCaret = (sz = 26, top = 12, right = 16) => `<svg aria-hidden="true" width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#003D90" stroke-width="2.6" style="position:absolute;right:${right}px;top:${top}px;pointer-events:none"><path d="M6 9l6 6 6-6"></path></svg>`;
 
-function kTela(cab, corpo, rod = '') { return `<div style="${KS.raiz}">${cab}${corpo}${rod}</div>`; }
+function kTela(cab, corpo, rod = '') { const t = `<div style="${KS.raiz}">${cab}${corpo}${rod}</div>`; return PC ? kShellPC(t) : t; }
+
+/* ---------- versão para PC (monitor 1920 × 1080): barra lateral fixa + telas em duas colunas ---------- */
+const PC = !!window.MODO_PC;
+if (PC) document.documentElement.classList.add('pc');
+const APAR = PC ? 'computador' : 'tablet';
+function kShellPC(tela) {
+  const s = Sessao.atual(); const r = rota().nome; const lab = s && Equipe.ehLab(s.nome); const t = s && Turno.doServidor(s.nome);
+  const adm = r === 'admin' && adminOk();
+  if (!adm && (!s || (!t && !lab) || ['', 'login', 'pin', 'esqueci', 'adminsenha', 'adminrec', 'turno'].includes(r))) return `<div class="pc-solo">${tela}</div>`;
+  const atual = location.hash.split('/').slice(0, 3).join('/');
+  const item = (href, ic, nome, on) => `<a href="${href}" style="display:flex;align-items:center;gap:12px;height:46px;padding:0 14px;border-radius:10px;text-decoration:none;font-size:15px;font-weight:700;${on ? 'background:#FFFFFF;color:#003D90' : 'color:#FFFFFF'}"><span style="font-size:21px;width:26px;text-align:center">${ic}</span><span>${nome}</span></a>`;
+  let nav;
+  if (adm) nav = [item('#/admin', '🔒', 'Administração', atual === '#/admin'), ...ADM.map(([k, n]) => item(`#/admin/${k}`, '›', n, location.hash.startsWith(`#/admin/${k}`)))].join('');
+  else if (lab) nav = [item('#/qualidade', '💧', 'Qualidade da água', r === 'qualidade'), item('#/tabela/sulfato', '📋', 'Tabelas de consulta', r === 'tabela')].join('');
+  else nav = [item('#/painel', '🏠', 'Painel do turno', r === 'painel'), ...MENU.map(([h, ic, n]) => item(h, ic, n, r === h.slice(2))), item('#/tabela/sulfato', '📋', 'Tabelas de consulta', r === 'tabela'), item('#/entrega', '✅', 'Entregar o turno', r === 'entrega')].join('');
+  const quem = s ? `<div style="background:rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:800">${E(adm ? CHEFIA_NOME : s.nome)}</span><span style="font-size:13px;color:#BFDDFF">${adm ? 'Administração – chefia' : lab ? 'Laboratório' : `${E(chipTurno(t))} • ${U.fmtHora(t.ini)} → ${U.fmtHora(Turno.fimEfetivo(t))}`}</span></div>` : '';
+  return `<div class="pc-shell"><aside class="pc-side" style="background:#003D90;color:#FFFFFF;padding:18px 16px;display:flex;flex-direction:column;gap:14px;overflow:auto">
+    <div style="display:flex;align-items:center;gap:12px"><span style="background:#FFFFFF;border-radius:10px;padding:6px 8px;display:flex"><img src="img/logo.png" alt="SAMAE Urussanga" style="height:38px;display:block"></span><span style="display:flex;flex-direction:column"><b style="font-size:19px">ETA 1</b><span style="font-size:13px;color:#BFDDFF">Urussanga</span></span></div>
+    <div style="display:flex;flex-direction:column"><span class="pc-relogio" style="font-size:40px;font-weight:800;letter-spacing:-1px">${U.agoraHM()}</span><span style="font-size:14px;color:#BFDDFF">${dataLonga()}</span></div>
+    ${quem}
+    <nav style="display:flex;flex-direction:column;gap:2px">${nav}</nav>
+    <div style="flex:1"></div>
+    ${adm ? `<button type="button" data-acao="saiadm" style="height:48px;border-radius:10px;border:0;background:#1A55A8;color:#FFFFFF;font-family:Inter,sans-serif;font-size:15px;font-weight:800;cursor:pointer">Sair da administração</button>` : `<a href="#/adminsenha" style="height:42px;border-radius:10px;border:2px solid #5F8FD6;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center">🔒 Administração</a><button type="button" data-acao="sair" style="height:48px;border-radius:10px;border:0;background:#1A55A8;color:#FFFFFF;font-family:Inter,sans-serif;font-size:15px;font-weight:800;cursor:pointer">Sair</button>`}
+    <span style="font-size:11px;color:#9DBBE6;text-align:center">© 2026 SAMAE Urussanga • Desenvolvido por Bruno Zanoni Coelho</span>
+  </aside><div class="pc-tela">${tela}</div></div>`;
+}
+setInterval(() => { document.querySelectorAll('.pc-relogio').forEach((x) => (x.textContent = U.agoraHM())); }, 15000);
 function kMain(html, pad = '16px 28px', gap = 12) { return `<main style="flex:1;padding:${pad};display:flex;flex-direction:column;gap:${gap}px">${html}</main>`; }
 // cabeçalho das telas internas: seta de voltar, título (pode levar seletor/chip), linha de baixo e hora
 function kCab(tit, sub, { voltar = '#/painel', hora = true, dir = '' } = {}) {
@@ -54,7 +81,7 @@ const kInp = (campo, val, st = '') => `<input data-campo="${campo}" inputmode="d
 // quantidades em kg (estoque): aceita ponto de milhar (1.250 = 1250)
 const kNumKg = (txt) => { const s = String(txt || '').trim(); return /^\d{1,3}(\.\d{3})+$/.test(s) ? Number(s.replace(/\./g, '')) : U.num(s); };
 function kSelect(id, opcoes, st = '') { return `<span style="position:relative;display:block"><select id="${id}" style="${KS.sel};${st}">${opcoes}</select>${kCaret()}</span>`; }
-const kCred = () => '<footer style="padding:6px 24px 12px;font-size:12px;color:#5C6B82;text-align:center">© 2026 SAMAE Urussanga • Desenvolvido por Bruno Zanoni Coelho</footer>';
+const kCred = () => '<footer class="pc-esconde" style="padding:6px 24px 12px;font-size:12px;color:#5C6B82;text-align:center">© 2026 SAMAE Urussanga • Desenvolvido por Bruno Zanoni Coelho</footer>';
 // selo de pendência (vermelho) no cabeçalho
 const kChipPend = (txt) => `<span style="font-size:13px;font-weight:700;background:#FDE8E7;color:#B42318;border-radius:999px;padding:4px 10px;white-space:nowrap;letter-spacing:0">${txt}</span>`;
 

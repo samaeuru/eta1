@@ -1,7 +1,7 @@
 /* SAMAE Urussanga – ETA 1 • telas (base: entrada, PIN, início do turno, painel, reservação) */
 'use strict';
 
-const VERSAO = '1.0';
+const VERSAO = '1.0.1';
 const App = { sujo: false, salvarAtual: null, pin: '', pin1: '', etapaPin: 1, ultimoUso: Date.now() };
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
@@ -53,7 +53,7 @@ ROTAS[''] = { html: () => ROTAS.login.html() };
 /* ---------- entrada + PIN (quadro 1 aprovado: nomes e teclado na mesma tela) ---------- */
 function telaEntrada(sel, msg) {
   const nomes = [...Equipe.ativos(), ...Equipe.lab()].map((e) => e.nome);
-  const bt = (n) => `<button type="button" data-acao="selnome" data-n="${E(n)}" aria-pressed="${n === sel}" style="min-height:64px;border-radius:12px;border:2px solid ${n === sel ? '#003D90' : '#C9D6E8'};background:${n === sel ? '#EAF2FF' : '#FFFFFF'};color:#1B2A44;font-family:Inter,sans-serif;font-size:18px;font-weight:700;padding:8px 16px;text-align:left;cursor:pointer">${E(n)}${n === CHEFIA_NOME ? ' (chefia)' : ''}</button>`;
+  const bt = (n) => `<button type="button" data-acao="selnome" data-n="${E(n)}" aria-pressed="${n === sel}" style="min-height:64px;border-radius:12px;border:2px solid ${n === sel ? '#003D90' : '#C9D6E8'};background:${n === sel ? '#EAF2FF' : '#FFFFFF'};color:#1B2A44;font-family:Inter,sans-serif;font-size:18px;font-weight:700;padding:8px 16px;text-align:left;cursor:pointer">${E(n)}</button>`;
   const tecla = (txt, rot, acao, fundo = '#FFFFFF', cor = '#1B2A44') => `<button type="button" aria-label="${rot}" data-acao="tecla" data-t="${acao}" style="height:64px;border-radius:12px;border:1px solid #C9D6E8;background:${fundo};color:${cor};font-family:Inter,sans-serif;font-size:26px;font-weight:700;cursor:pointer">${txt}</button>`;
   const pin = sel ? `<section style="background:#FFFFFF;border-radius:16px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:16px">
       <div id="pinlbl" style="font-size:17px;font-weight:600;text-align:center">${E(sel)} – ${E(msg)}</div>
@@ -65,12 +65,12 @@ function telaEntrada(sel, msg) {
   return `<div style="${KS.raiz}">
   <header style="background:#003D90;color:#FFFFFF;padding:32px;display:flex;justify-content:space-between;align-items:center">
     <div style="display:flex;align-items:center;gap:18px"><span style="background:#FFFFFF;border-radius:14px;padding:10px 14px;display:flex;align-items:center;flex:none"><img src="img/logo.png" alt="SAMAE Urussanga – Água é a fonte da vida" style="height:64px;width:auto;display:block"></span>
-      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:34px;font-weight:800">ETA 1 – Urussanga</div><div style="font-size:15px;color:#BFDDFF">Tablet fixo da ETA • qualidade, reservação e operação</div></div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:34px;font-weight:800">ETA 1 – Urussanga</div><div style="font-size:15px;color:#BFDDFF">${PC ? 'Computador da ETA' : 'Tablet fixo da ETA'} • qualidade, reservação e operação</div></div></div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px"><div style="font-size:44px;font-weight:800;letter-spacing:-1px">${U.agoraHM()}</div><div style="font-size:16px;color:#BFDDFF;white-space:nowrap">${dataLonga()}</div></div>
   </header>
   <main style="flex:1;padding:28px 32px;display:flex;flex-direction:column;gap:20px">
-    <h1 style="margin:0;font-size:24px;font-weight:700">Quem está lançando?</h1>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">${nomes.map(bt).join('')}</div>
+    <div class="${sel ? '' : 'pc-full'}" style="display:flex;flex-direction:column;gap:20px"><h1 style="margin:0;font-size:24px;font-weight:700">Quem está lançando?</h1>
+    <div style="display:grid;grid-template-columns:repeat(${PC && !sel ? 4 : 2},minmax(0,1fr));gap:12px">${nomes.map(bt).join('')}</div></div>
     ${pin}
   </main>
   <footer style="padding:14px 32px 22px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#5C6B82">
@@ -361,20 +361,20 @@ ROTAS.painel = {
     const col = coliformesPend();
     if (col.length) alertas.push({ txt: `Coliformes: ${col.length} ${col.length > 1 ? 'resultados' : 'resultado'} para lançar (${[...new Set(col.map((x) => `ETA ${x.eta}`))].join(col.length > 2 ? ', ' : ' e ')}, até ${U.fmtDM(col[0].prazo)}).`, link: `#/qualidade/${col[0].eta}/${col[0].dia}` });
     const v = Vazao.atual(); const d = Dosagem.atual(); const conferir = Dosagem.precisaConferir() && v;
-    const caixaAlerta = conferir || alertas.length ? `<section role="alert" style="background:#FDE8E7;border:2px solid #F3B8B3;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px">
+    const caixaAlerta = conferir || alertas.length ? `<section role="alert" class="pc-full" style="background:#FDE8E7;border:2px solid #F3B8B3;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:6px">
       ${conferir ? `<div style="display:flex;align-items:center;gap:10px;background:#FFF1D6;border-radius:8px;padding:6px 10px"><span style="flex:1;color:#7A4B00;font-size:15px;font-weight:700">⚠ Vazão mudou às ${U.fmtHora(v.em)}${v.em.slice(0, 10) !== U.hoje() ? ` de ${U.fmtDM(v.em)}` : ''} (${v.ant === null || v.ant === undefined ? '—' : U.fmtNum(v.ant, 2)} → ${U.fmtNum(v.ls, 2)}). Confira a dosagem de sulfato.</span>
         <button type="button" data-acao="dosmantida" style="height:40px;padding:0 12px;border-radius:10px;border:2px solid #1E6B3A;background:#FFFFFF;color:#14512B;font-family:Inter,sans-serif;font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer">✓ Mantida${d ? ` ${U.fmtNum(d.mgL)} mg/L` : ''}</button></div>` : ''}
       ${alertas.map((a) => `<a href="${a.link}" style="display:flex;align-items:center;gap:8px;color:#8A1C13;font-size:15px;font-weight:700;text-decoration:none;padding:2px 4px"><span>⚠</span><span style="flex:1">${a.txt}</span><span style="font-size:13px">abrir ›</span></a>`).join('')}
     </section>` : '';
     const r = Res.ultima(); const rh = r ? `${r.dia !== U.hoje() ? U.fmtDM(r.dia) + ' ' : ''}${Hora.rotulo(r.h)}` : '';
-    const tiles = `<section style="display:grid;grid-template-columns:1.15fr 1fr .85fr .85fr 1.3fr;gap:8px">
+    const tiles = `<section class="pc-full" style="display:grid;grid-template-columns:1.15fr 1fr .85fr .85fr 1.3fr;gap:8px">
       <a href="#/reservacao" style="text-decoration:none;color:#FFFFFF;background:${v && v.ls === 0 ? '#B42318' : '#003D90'};border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;min-width:0"><span style="font-size:11px;font-weight:700;letter-spacing:.5px;color:#BFDDFF">VAZÃO</span><span style="font-size:24px;font-weight:800">${v ? U.fmtNum(v.ls, 2) : '—'} <span style="font-size:13px">L/s</span></span><span style="font-size:12px;color:#BFDDFF">${v ? `${v.ls === 0 ? 'parada ' : ''}desde ${desde(v.em)}` : 'sem registro'}</span></a>
       ${tile('PRODUÇÃO', v && v.ls ? U.fmtNum(v.ls * 3.6, 1) : '—', '', 'm³/h', 'background:#FFFFFF;border:2px solid #003D90', '#003D90', '#003D90')}
       ${tile('RD-1', r ? U.fmtNum(r.r1, 2) : '—', 'm', rh, 'background:#FFFFFF;border:2px solid #DCE3EE')}
       ${tile('RD-2', r ? U.fmtNum(r.r1 + CFG.difR2, 2) : '—', 'm', rh, 'background:#FFFFFF;border:2px solid #DCE3EE')}
       <a href="#/produtos" style="text-decoration:none;color:#1B2A44;background:#FFFFFF;border:2px solid #E0A100;border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;min-width:0"><span style="font-size:11px;font-weight:700;letter-spacing:.5px;color:#7A4B00;white-space:nowrap">SULFATO DE ALUMÍNIO</span><span style="font-size:24px;font-weight:800">${d ? U.fmtNum(d.mgL) : '—'} <span style="font-size:13px">mg/L</span></span><span style="font-size:12px;color:#4A5A73">${d ? (d.turb !== null && d.turb !== undefined ? `bruta ${U.fmtNum(d.turb)} uT na troca` : `desde ${desde(d.em)}`) : 'sem registro'}</span><span style="font-size:12px;font-weight:700;color:#003D90">Alterar dosagem ›</span></a>
     </section>`;
-    const menu = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${MENU.map(([h, ic, n, sb]) => `<a href="${h}" style="min-height:74px;box-sizing:border-box;border-radius:12px;background:#FFFFFF;border:2px solid #DCE3EE;color:#1B2A44;text-decoration:none;padding:8px 12px;display:flex;align-items:center;gap:10px"><span style="font-size:26px">${ic}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:800;line-height:1.15">${n}</span><span style="font-size:12px;color:#4A5A73">${sb}</span></span></a>`).join('')}</div>`;
+    const menu = `<div class="pc-esconde" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${MENU.map(([h, ic, n, sb]) => `<a href="${h}" style="min-height:74px;box-sizing:border-box;border-radius:12px;background:#FFFFFF;border:2px solid #DCE3EE;color:#1B2A44;text-decoration:none;padding:8px 12px;display:flex;align-items:center;gap:10px"><span style="font-size:26px">${ic}</span><span style="display:flex;flex-direction:column;gap:2px"><span style="font-size:16px;font-weight:800;line-height:1.15">${n}</span><span style="font-size:12px;color:#4A5A73">${sb}</span></span></a>`).join('')}</div>`;
     // cartões AGORA
     const hq = sa.h % 2 === 1 ? sa.h : sa.h - 1; const qa = Q2.get(dia, hq); const mq = U.minEntre(Hora.ISO(dia, hq), agora);
     const cq = qa ? cartaoAgora(`#/qualidade2h/${dia}/${hq}`, 'AGORA • QUALIDADE 2 EM 2 h', `Leitura das ${Hora.rotulo(hq)}`, 'ok', `✓ Lançada às ${U.fmtHora(qa.em)} por ${E(nomeCurto(qa.por))} • próxima ${U.pad((hq + 2) % 24)}:00`)
@@ -383,15 +383,42 @@ ROTAS.painel = {
     const cr = ra ? cartaoAgora(`#/reservacao/${dia}/${sa.h}`, 'AGORA • RESERVAÇÃO', `Hora ${Hora.rotulo(sa.h)}`, 'ok', `✓ Lançada às ${U.fmtHora(ra.em)} por ${E(nomeCurto(ra.por))}`)
       : cartaoAgora(`#/reservacao/${dia}/${sa.h}`, 'AGORA • RESERVAÇÃO', `Hora ${Hora.rotulo(sa.h)}`, mr <= 30 ? 'amb' : 'verm', mr <= 30 ? `Pendente • no horário até ${U.pad(sa.h % 24)}:30` : 'Pendente • lançar agora');
     const lb = (x) => `<span style="font-size:12px;font-weight:700;color:#4A5A73">${x}</span>`;
-    return kTela(kCabLogo(dataLonga(), `<button type="button" data-acao="sair" style="height:44px;padding:0 16px;border-radius:10px;border:0;background:#1A55A8;color:#FFFFFF;font-family:Inter,sans-serif;font-size:15px;font-weight:700;display:flex;align-items:center;cursor:pointer">Sair</button>`),
-      kMain(`<section style="background:#FFFFFF;border:2px solid #003D90;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:12px">
+    const faixa = `<section class="pc-full" style="background:#FFFFFF;border:2px solid #003D90;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:12px">
+      <span style="background:#003D90;color:#FFFFFF;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:800;white-space:nowrap">${E(chipTurno(t))}</span>
+      <span style="flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${E(s.nome)}</b> • ${U.fmtHora(t.ini)} → ${U.fmtHora(Turno.fimEfetivo(t))}${Turno.horasJornada(t) >= 16 ? ` (${U.fmtDM(Turno.fimEfetivo(t))})` : ''}</span>
+      <button type="button" data-acao="estender" style="height:40px;padding:0 12px;border-radius:10px;border:2px solid #C9D6E8;background:#FFFFFF;color:#003D90;font-family:Inter,sans-serif;font-size:14px;font-weight:700;display:flex;align-items:center;cursor:pointer">Estender</button>
+      <a href="#/entrega" style="height:40px;padding:0 12px;border-radius:10px;background:#003D90;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;display:flex;align-items:center;white-space:nowrap">Entregar o turno</a>
+    </section>`;
+    const legenda = `<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:#4A5A73"><span><b style="color:#1E6B3A">■</b> lançada</span><span><b style="color:#003D90">■</b> lançar agora</span><span><b style="color:#B42318">■</b> pendente</span><span><b style="color:#8798B0">■</b> ainda não chegou</span><span><b style="color:#8B5CF6">■</b> qualidade com atraso</span><span><b style="color:#F28C00">▢</b> escala (minhas horas)</span><span style="opacity:.5"><b style="color:#8798B0">■</b> fora da minha jornada</span></div>`;
+    if (PC) {
+      const lbP = (x) => `<span style="font-size:15px;font-weight:800;color:#1B2A44">${x}</span>`;
+      const meuTurno = `<section class="pc-full pc-mt" style="background:#FFFFFF;border:2px solid #003D90;border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:8px"><span style="flex:1;font-size:16px;font-weight:800;letter-spacing:.6px;color:#003D90">MEU TURNO – DIA ${U.fmtDM(dia)} • jornada ${jornadaTxt(t, dia)}</span><span style="font-size:14px;font-weight:800;color:#C2410C">▢ escala = minhas horas</span></div>
+      <div style="display:grid;grid-template-columns:120px repeat(24,minmax(0,1fr));gap:5px 4px;align-items:center">${lbP('Reservação')}${res.join('')}${lbP('Qualidade')}${qual.join('')}${lbP('Processo')}${proc}</div>
+      ${legenda.replace('font-size:13px', 'font-size:14px')}
+    </section>`;
+      const graficos = `<a href="#/reservacao" style="text-decoration:none;color:#1B2A44;background:#FFFFFF;border-radius:14px;padding:10px 16px;display:flex;flex-direction:column;gap:2px;min-width:0">
+      <div style="display:flex;align-items:baseline;gap:14px"><span style="flex:1;font-size:13px;font-weight:800;letter-spacing:.6px;color:#003D90">RESERVATÓRIOS DE DISTRIBUIÇÃO – DIA ${U.fmtDM(dia)}</span><span style="font-size:13px"><b style="color:#003D90">━</b> RD-1 (m)</span><span style="font-size:13px"><b style="color:#7A4B00">━</b> RD-2 (m)</span><span style="font-size:13px;font-weight:700;color:#003D90">Reservação ›</span></div>
+      ${graficoRes(dia)}
+      <span style="font-size:13px;font-weight:800;letter-spacing:.6px;color:#003D90;margin-top:2px">VAZÃO (L/s)</span>
+      ${graficoVazao(dia)}
+    </a>`;
+      const lado = `<div style="display:flex;flex-direction:column;gap:12px;min-width:0">
+      <section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${cq}${cr}</section>
+      <section style="background:#FFFFFF;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column">${situacaoLinhas()}</section>
+    </div>`;
+      return kTela(kCab('Painel do turno', `${dataLonga()} • ${E(s.nome)}`, { voltar: '' }),
+        kMain(`${faixa}${caixaAlerta}${tiles}${meuTurno}<div class="pc-full" style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start">${graficos}${lado}</div>`, '14px 24px', 12), kCred());
+    }
+    return kTela(PC ? kCab('Painel do turno', `${dataLonga()} • ${E(s.nome)}`, { voltar: '' }) : kCabLogo(dataLonga(), `<button type="button" data-acao="sair" style="height:44px;padding:0 16px;border-radius:10px;border:0;background:#1A55A8;color:#FFFFFF;font-family:Inter,sans-serif;font-size:15px;font-weight:700;display:flex;align-items:center;cursor:pointer">Sair</button>`),
+      kMain(`<section class="pc-full" style="background:#FFFFFF;border:2px solid #003D90;border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:12px">
       <span style="background:#003D90;color:#FFFFFF;border-radius:8px;padding:6px 10px;font-size:14px;font-weight:800;white-space:nowrap">${E(chipTurno(t))}</span>
       <span style="flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${E(s.nome)}</b> • ${U.fmtHora(t.ini)} → ${U.fmtHora(Turno.fimEfetivo(t))}${Turno.horasJornada(t) >= 16 ? ` (${U.fmtDM(Turno.fimEfetivo(t))})` : ''}</span>
       <button type="button" data-acao="estender" style="height:40px;padding:0 12px;border-radius:10px;border:2px solid #C9D6E8;background:#FFFFFF;color:#003D90;font-family:Inter,sans-serif;font-size:14px;font-weight:700;display:flex;align-items:center;cursor:pointer">Estender</button>
       <a href="#/entrega" style="height:40px;padding:0 12px;border-radius:10px;background:#003D90;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;display:flex;align-items:center;white-space:nowrap">Entregar o turno</a>
     </section>
     ${caixaAlerta}${tiles}${menu}
-    <a href="#/tabela/sulfato" style="height:52px;border-radius:12px;background:#FFFFFF;border:2px solid #003D90;color:#003D90;font-size:16px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px">📋 Tabelas de consulta – vazões, sulfato e flúor</a>
+    <a href="#/tabela/sulfato" class="pc-esconde" style="height:52px;border-radius:12px;background:#FFFFFF;border:2px solid #003D90;color:#003D90;font-size:16px;font-weight:800;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px">📋 Tabelas de consulta – vazões, sulfato e flúor</a>
     <section style="background:#FFFFFF;border-radius:12px;padding:8px 14px;display:flex;flex-direction:column">${situacaoLinhas()}</section>
     <section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${cq}${cr}</section>
     <section style="background:#FFFFFF;border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:6px">
@@ -565,6 +592,12 @@ document.addEventListener('click', async (ev) => {
     return;
   }
 });
+document.addEventListener('keydown', (ev) => {
+  App.ultimoUso = Date.now();
+  if (rota().nome !== 'pin' || ev.target.closest('input,textarea,select') || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+  if (/^[0-9]$/.test(ev.key)) { ev.preventDefault(); teclaPin(ev.key); }
+  else if (ev.key === 'Backspace') { ev.preventDefault(); teclaPin('x'); }
+});
 document.addEventListener('input', (ev) => { App.ultimoUso = Date.now(); if (ev.target.closest('[data-form]')) App.sujo = true; });
 document.addEventListener('change', (ev) => { if (ev.target.closest('[data-form]')) App.sujo = true; });
 window.addEventListener('hashchange', render);
@@ -572,7 +605,7 @@ window.addEventListener('hashchange', render);
 setInterval(async () => { if (Sessao.atual() && Date.now() - App.ultimoUso > Sessao.OCIOSO_MIN * 60000) { await Sessao.sair(`sem uso por ${Sessao.OCIOSO_MIN} min`); App.ultimoUso = Date.now(); ir('#/login'); } }, 30000);
 
 (async () => {
-  try { await S.carregar(); } catch (e) { document.body.innerHTML = `<div style="padding:30px;font-size:20px">Não foi possível abrir os dados do tablet: ${E(e.message)}</div>`; return; }
+  try { await S.carregar(); } catch (e) { document.body.innerHTML = `<div style="padding:30px;font-size:20px">Não foi possível abrir os dados do aparelho: ${E(e.message)}</div>`; return; }
   if (window.DEMO_SEED) await window.DEMO_SEED();
   await vencerColiformesSeguro();
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !window.MODO_DEMO) navigator.serviceWorker.register('sw.js').catch(() => {});

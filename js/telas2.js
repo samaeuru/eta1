@@ -437,7 +437,7 @@ ROTAS.recalque = {
     const ev = eventosBombas(7).slice(0, 8);
     return kTela(kCab('Recalque Rio Maior', `${dataLonga()} • ${E(quem())}`),
       `<main style="flex:1;padding:16px 28px;display:flex;flex-direction:column;gap:12px">
-    <section style="background:#FFFFFF;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
+    <section class="pc-full" style="background:#FFFFFF;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px">
       ${kH2('QUADRO DAS MOTOBOMBAS – um toque liga ou desliga')}
       <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">${CFG.bombas.map(card).join('')}</div>
     </section>
@@ -642,9 +642,9 @@ ROTAS.tabela = {
     }
     return kTela(kCab('Tabelas de consulta', 'Parâmetros do controle'),
       `<main style="flex:1;padding:14px 24px;display:flex;flex-direction:column;gap:10px">
-    <div style="display:flex;gap:8px">${abas}</div>
-    <section style="background:#FFF8E6;border:3px solid #E0A100;border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;color:#7A4B00">${topo}</section>
-    <section style="background:#FFFFFF;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px">
+    <div class="pc-full" style="display:flex;gap:8px">${abas}</div>
+    <section class="pc-full" style="background:#FFF8E6;border:3px solid #E0A100;border-radius:14px;padding:10px 14px;font-size:16px;font-weight:700;color:#7A4B00">${topo}</section>
+    <section class="pc-full" style="background:#FFFFFF;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:6px">
       <h2 style="margin:0;font-size:15px;font-weight:800;color:#003D90">${tit}</h2>
       <div style="display:grid;grid-template-columns:${cols};font-size:14px;border:1px solid #DCE3EE;border-radius:10px;overflow:hidden">${corpo}</div>
       <span style="font-size:12px;color:#4A5A73">${nota}</span>
